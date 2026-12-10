@@ -1,5 +1,70 @@
 const game = document.getElementById("game");
 const player = document.getElementById("player");
+const musicToggle = document.getElementById("music-toggle");
+
+let audioContext;
+let musicTimer;
+let musicEnabled = false;
+let musicNote = 0;
+// Eigene Melodie
+const melody = [659.25, 783.99, 987.77, 783.99, 698.46, 587.33, 523.25, 587.33, 659.25, 783.99, 698.46, 587.33, 523.25, 587.33, 659.25, 523.25];
+
+function prepareAudio() {
+    if (!audioContext) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return false;
+        audioContext = new AudioContext();
+    }
+    if (audioContext.state === "suspended") audioContext.resume();
+    return true;
+}
+
+function playTone(frequency, duration = 0.2, volume = 0.08, type = "sine", delay = 0) {
+    if (!prepareAudio()) return;
+    const start = audioContext.currentTime + delay;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+}
+
+function startMusic() {
+    if (musicTimer || !prepareAudio()) return;
+    musicNote = 0;
+    const playNextNote = () => {
+        const frequency = melody[musicNote % melody.length];
+        // Grundton plus leise Obertöne erzeugen einen glockenartigen Klang.
+        playTone(frequency, 0.48, 0.026, "sine");
+        playTone(frequency * 2, 0.25, 0.006, "sine");
+        if (musicNote % 4 === 0) playTone(392, 0.72, 0.009, "sine");
+        musicNote++;
+    };
+    playNextNote();
+    musicTimer = setInterval(playNextNote, 560);
+}
+
+function stopMusic() {
+    clearInterval(musicTimer);
+    musicTimer = null;
+}
+
+musicToggle.addEventListener("click", () => {
+    musicEnabled = !musicEnabled;
+    musicToggle.textContent = musicEnabled ? "♫" : "♫";
+    musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+    if (musicEnabled) startMusic();
+    else stopMusic();
+});
+
+// Audio startet erst nach einer Nutzeraktion, damit der Browser es erlaubt.
+game.addEventListener("pointerdown", prepareAudio, { once: true });
 
 game.addEventListener("touchmove", (event) => {
     event.preventDefault();
@@ -50,12 +115,17 @@ function moveItem(item) {
         ) {
             item.remove();
             clearInterval(interval);
+            // Heller Doppelton beim Fangen einer Schneeflocke.
+            playTone(880, 0.16, 0.09, "sine");
+            playTone(1174.66, 0.22, 0.07, "sine", 0.1);
             return;
         }
 
         if (y > game.offsetHeight) {
             item.remove();
             clearInterval(interval);
+            // Leiser, tiefer Ton, wenn eine Schneeflocke vorbeifliegt.
+            playTone(330, 0.18, 0.035, "sine");
         }
     }, 20);
 }
