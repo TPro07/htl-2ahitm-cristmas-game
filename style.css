@@ -1,0 +1,54 @@
+
+body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    background: #222;
+}
+
+#game {
+    position: relative;
+    width: 100vw;
+    max-width: 500px;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #dcefff;
+    background-image: url("./img/winter-skipiste-background.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    touch-action: none;
+}
+
+#player {
+    position: absolute;
+    width: 120px;
+    height: 150px;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    object-fit: contain;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.snowflake {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #4399c9, 0 0 8px #fff;
+    pointer-events: none;
+    animation: snowflake-spin 3s linear infinite;
+}
+
+@keyframes snowflake-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
