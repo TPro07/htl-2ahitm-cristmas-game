@@ -1,8 +1,6 @@
 const game = document.getElementById("game");
 const player = document.getElementById("player");
 
-let playerX = window.innerWidth / 2;
-
 game.addEventListener("touchmove", (event) => {
     event.preventDefault();
 
@@ -10,7 +8,7 @@ game.addEventListener("touchmove", (event) => {
     const gameRect = game.getBoundingClientRect();
     playerX = event.touches[0].clientX - gameRect.left;
 
-    // Mittige Positionierung
+    // Figur horizontal unter dem Finger positionieren
     const maxX = game.offsetWidth - player.offsetWidth;
     let x = playerX - player.offsetWidth / 2;
 
@@ -19,6 +17,7 @@ game.addEventListener("touchmove", (event) => {
     if (x > maxX) x = maxX;
 
     // Aktualisiere Spieler-Position
+    player.style.transform = "none";
     player.style.left = x + "px";
 }, { passive: false });
 
