@@ -1,7 +1,17 @@
 const game = document.getElementById("game");
 const player = document.getElementById("player");
 const musicToggle = document.getElementById("music-toggle");
-
+const startScreen = document.getElementById("start-screen");
+const startButton = document.getElementById("start-button");
+const gameOverScreen = document.getElementById("game-over-screen");
+const finalScoreElement = document.getElementById("final-score");
+const restartButton = document.getElementById("restart-button");
+const scoreElement = document.getElementById("score");
+let score = 0;
+let missedItems = 0;
+const maxMissedItems = 3;
+let gameStarted = false;
+let spawnTimer;
 let audioContext;
 let musicTimer;
 let musicEnabled = false;
@@ -64,9 +74,48 @@ musicToggle.addEventListener("click", () => {
 });
 
 // Audio startet erst nach einer Nutzeraktion, damit der Browser es erlaubt.
-game.addEventListener("pointerdown", prepareAudio, { once: true });
+game.addEventListener("pointerdown", prepareAudio, { 
+    once: true 
+});
+
+function beginGame() {
+    gameStarted = true;
+    game.classList.add("started");
+    startScreen.hidden = true;
+    gameOverScreen.hidden = true;
+    spawnTimer = setInterval(spawnItem, 1000);
+}
+
+function endGame() {
+    gameStarted = false;
+    clearInterval(spawnTimer);
+    document.querySelectorAll(".snowflake").forEach((item) => {
+        clearInterval(item.movementTimer);
+        item.remove();
+    });
+    finalScoreElement.textContent = score;
+    gameOverScreen.hidden = false;
+}
+
+function restartGame() {
+    clearInterval(spawnTimer);
+    document.querySelectorAll(".snowflake").forEach((item) => {
+        clearInterval(item.movementTimer);
+        item.remove();
+    });
+    score = 0;
+    missedItems = 0;
+    scoreElement.textContent = score;
+    beginGame();
+}
+
+startButton.addEventListener("click", () => {
+    if (!gameStarted) beginGame();
+});
+restartButton.addEventListener("click", restartGame);
 
 game.addEventListener("touchmove", (event) => {
+    if (!gameStarted) return;
     event.preventDefault();
 
     // Position der Berührung (des Fingers)
@@ -100,7 +149,8 @@ function spawnItem() {
 function moveItem(item) {
     let y = -56;
 
-    const interval = setInterval(() => {
+    item.movementTimer = setInterval(() => {
+        if (!gameStarted) return;
         y += 5;
         item.style.top = y + "px";
 
@@ -114,7 +164,9 @@ function moveItem(item) {
             itemRect.bottom > playerRect.top
         ) {
             item.remove();
-            clearInterval(interval);
+            clearInterval(item.movementTimer);
+            score++;
+            scoreElement.textContent = score;
             // Heller Doppelton beim Fangen einer Schneeflocke.
             playTone(880, 0.16, 0.09, "sine");
             playTone(1174.66, 0.22, 0.07, "sine", 0.1);
@@ -123,11 +175,12 @@ function moveItem(item) {
 
         if (y > game.offsetHeight) {
             item.remove();
-            clearInterval(interval);
+            clearInterval(item.movementTimer);
             // Leiser, tiefer Ton, wenn eine Schneeflocke vorbeifliegt.
             playTone(330, 0.18, 0.035, "sine");
+            missedItems++;
+            if (missedItems >= maxMissedItems) endGame();
         }
     }, 20);
 }
 
-setInterval(spawnItem, 1000);

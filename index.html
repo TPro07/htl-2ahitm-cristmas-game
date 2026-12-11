@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -10,8 +9,23 @@
 
 <body>
     <div id="game">
-        <button id="music-toggle" type="button" aria-pressed="false">♫ Musik: Aus</button>
+        <div id="score-display" aria-live="polite">Punkte: <span id="score">0</span></div>
+        <button id="music-toggle" type="button" aria-pressed="false">♫</button>
         <img id="player" src="./img/Fröhlicher Weihnachts-Snowboarder im Sturzflug.png" alt="Snowboarder">
+        <section id="start-screen" aria-labelledby="game-title">
+            <div class="start-card">
+                <h1 id="game-title">Schneeflocken-Fang</h1>
+                <p>Steuere den Snowboarder mit deinem Finger nach links und rechts. Fang Schneeflocken und lass nicht drei vorbeifliegen!</p>
+                <button id="start-button" type="button">Spiel starten</button>
+            </div>
+        </section>
+        <section id="game-over-screen" aria-labelledby="game-over-title" hidden>
+            <div class="start-card">
+                <h1 id="game-over-title">Spiel vorbei!</h1>
+                <p>Du hast <strong id="final-score">0</strong> Punkte gesammelt.</p>
+                <button id="restart-button" type="button">Nochmal spielen</button>
+            </div>
+        </section>
     </div>
 
     <script src="script.js"></script>
