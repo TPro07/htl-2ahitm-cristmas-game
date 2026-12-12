@@ -10,19 +10,25 @@
 <body>
     <div id="game">
         <div id="score-display" aria-live="polite">Punkte: <span id="score">0</span></div>
+        <div id="lives-display" aria-label="3 von 3 Leben" aria-live="polite">
+            <span class="life-heart" aria-hidden="true">♥</span>
+            <span class="life-heart" aria-hidden="true">♥</span>
+            <span class="life-heart" aria-hidden="true">♥</span>
+        </div>
         <button id="music-toggle" type="button" aria-pressed="false">♫</button>
         <img id="player" src="./img/Fröhlicher Weihnachts-Snowboarder im Sturzflug.png" alt="Snowboarder">
         <section id="start-screen" aria-labelledby="game-title">
             <div class="start-card">
                 <h1 id="game-title">Schneeflocken-Fang</h1>
-                <p>Steuere den Snowboarder mit deinem Finger nach links und rechts. Fang Schneeflocken und lass nicht drei vorbeifliegen!</p>
+                <p>Steuere den Snowboarder mit deinem Finger nach links und rechts. Fang Schneeflocken! Du hast drei Leben und verlierst bei jeder verpassten Flocke eines.</p>
                 <button id="start-button" type="button">Spiel starten</button>
             </div>
         </section>
         <section id="game-over-screen" aria-labelledby="game-over-title" hidden>
             <div class="start-card">
                 <h1 id="game-over-title">Spiel vorbei!</h1>
-                <p>Du hast <strong id="final-score">0</strong> Punkte gesammelt.</p>
+                <p>Leider hast du alle Herzen verloren und hast das Spiel verloren.</p>
+                <p><strong id="final-score">0</strong> Punkte gesammelt.</p>
                 <button id="restart-button" type="button">Nochmal spielen</button>
             </div>
         </section>

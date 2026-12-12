@@ -7,15 +7,28 @@ const gameOverScreen = document.getElementById("game-over-screen");
 const finalScoreElement = document.getElementById("final-score");
 const restartButton = document.getElementById("restart-button");
 const scoreElement = document.getElementById("score");
+const livesDisplay = document.getElementById("lives-display");
+const lifeHearts = [...document.querySelectorAll(".life-heart")];
 let score = 0;
-let missedItems = 0;
-const maxMissedItems = 3;
+const startingLives = 3;
+let lives = startingLives;
 let gameStarted = false;
 let spawnTimer;
 let audioContext;
 let musicTimer;
 let musicEnabled = false;
 let musicNote = 0;
+
+function renderLives() {
+    lifeHearts.forEach((heart, index) => {
+        const isActive = index < lives;
+        heart.textContent = isActive ? "♥" : "♡";
+        heart.classList.toggle("lost", !isActive);
+    });
+    livesDisplay.setAttribute("aria-label", `${lives} von ${startingLives} Leben`);
+}
+
+renderLives();
 // Eigene Melodie
 const melody = [659.25, 783.99, 987.77, 783.99, 698.46, 587.33, 523.25, 587.33, 659.25, 783.99, 698.46, 587.33, 523.25, 587.33, 659.25, 523.25];
 
@@ -104,8 +117,9 @@ function restartGame() {
         item.remove();
     });
     score = 0;
-    missedItems = 0;
+    lives = startingLives;
     scoreElement.textContent = score;
+    renderLives();
     beginGame();
 }
 
@@ -178,8 +192,9 @@ function moveItem(item) {
             clearInterval(item.movementTimer);
             // Leiser, tiefer Ton, wenn eine Schneeflocke vorbeifliegt.
             playTone(330, 0.18, 0.035, "sine");
-            missedItems++;
-            if (missedItems >= maxMissedItems) endGame();
+            lives--;
+            renderLives();
+            if (lives <= 0) endGame();
         }
     }, 20);
 }

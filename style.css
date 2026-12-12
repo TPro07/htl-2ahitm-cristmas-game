@@ -46,8 +46,48 @@ body {
     pointer-events: none;
 }
 
-#game:not(.started) #score-display {
+#game:not(.started) #score-display,
+#game:not(.started) #lives-display {
     visibility: hidden;
+}
+
+#lives-display {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 76px;
+    min-height: 38px;
+    padding: 3px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    background: rgba(25, 75, 110, 0.78);
+    box-shadow: 0 2px 8px rgba(0, 35, 65, 0.2);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.life-heart {
+    display: inline-block;
+    background: linear-gradient(145deg, #fff 8%, #c9f8ff 38%, #5cccf3 76%, #e7fdff 96%);
+    background-clip: text;
+    color: transparent;
+    font: 700 25px/1 Arial, sans-serif;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 4px rgba(170, 239, 255, 0.8));
+}
+
+.life-heart.lost {
+    background: none;
+    color: #a7c0ce;
+    opacity: 0.55;
+    -webkit-text-fill-color: #a7c0ce;
+    filter: none;
 }
 
 #music-toggle {
@@ -130,6 +170,44 @@ body {
 #music-toggle:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
+}
+
+#score-display,
+#lives-display,
+#music-toggle {
+    box-sizing: border-box;
+    width: 104px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 380px) {
+    #score-display,
+    #lives-display,
+    #music-toggle {
+        width: 90px;
+        height: 42px;
+    }
+
+    #score-display {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    #lives-display {
+        gap: 3px;
+    }
+
+    #music-toggle {
+        padding: 4px;
+    }
+
+    .life-heart,
+    #music-toggle {
+        font-size: 22px;
+    }
 }
 
 .snowflake {
