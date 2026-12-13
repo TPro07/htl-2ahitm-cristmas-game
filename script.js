@@ -14,6 +14,8 @@ const startingLives = 3;
 let lives = startingLives;
 let gameStarted = false;
 let spawnTimer;
+let stoneSpawnTimer;
+let bonusSpawnTimer;
 let audioContext;
 let musicTimer;
 let musicEnabled = false;
@@ -97,12 +99,16 @@ function beginGame() {
     startScreen.hidden = true;
     gameOverScreen.hidden = true;
     spawnTimer = setInterval(spawnItem, 1000);
+    stoneSpawnTimer = setInterval(spawnStone, 2800);
+    bonusSpawnTimer = setInterval(spawnBonus, 6000);
 }
 
 function endGame() {
     gameStarted = false;
     clearInterval(spawnTimer);
-    document.querySelectorAll(".snowflake").forEach((item) => {
+    clearInterval(stoneSpawnTimer);
+    clearInterval(bonusSpawnTimer);
+    document.querySelectorAll(".snowflake, .stone, .bonus-star").forEach((item) => {
         clearInterval(item.movementTimer);
         item.remove();
     });
@@ -112,7 +118,9 @@ function endGame() {
 
 function restartGame() {
     clearInterval(spawnTimer);
-    document.querySelectorAll(".snowflake").forEach((item) => {
+    clearInterval(stoneSpawnTimer);
+    clearInterval(bonusSpawnTimer);
+    document.querySelectorAll(".snowflake, .stone, .bonus-star").forEach((item) => {
         clearInterval(item.movementTimer);
         item.remove();
     });
@@ -160,16 +168,156 @@ function spawnItem() {
     moveItem(item);
 }
 
+function loseLife() {
+    if (!gameStarted) return;
+    lives = Math.max(0, lives - 1);
+    renderLives();
+    if (lives === 0) endGame();
+}
+
+function playCollectionEffect(item, particleSymbol = "❄", effectClass = "") {
+    const itemRect = item.getBoundingClientRect();
+    const gameRect = game.getBoundingClientRect();
+    const effect = document.createElement("div");
+    effect.className = `collect-effect ${effectClass}`.trim();
+    effect.setAttribute("aria-hidden", "true");
+    effect.style.left = `${itemRect.left - gameRect.left + itemRect.width / 2}px`;
+    effect.style.top = `${itemRect.top - gameRect.top + itemRect.height / 2}px`;
+
+    for (let i = 0; i < 8; i++) {
+        const particle = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / 8;
+        const distance = 24 + (i % 2) * 10;
+        particle.className = "collect-particle";
+        particle.textContent = particleSymbol;
+        particle.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        particle.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        particle.style.animationDelay = `${(i % 3) * 25}ms`;
+        effect.appendChild(particle);
+    }
+
+    game.appendChild(effect);
+    setTimeout(() => effect.remove(), 600);
+}
+
+function getPlayerHitbox() {
+    const bounds = player.getBoundingClientRect();
+    const width = bounds.width * 0.65;
+    const height = bounds.height * 0.65;
+    const left = bounds.left + (bounds.width - width) / 2;
+    const top = bounds.top + (bounds.height - height) / 2;
+    return {
+        left,
+        right: left + width,
+        top,
+        bottom: top + height
+    };
+}
+
+function getFallingSpeed() {
+    return 5 + Math.floor(score / 50);
+}
+
+function spawnStone() {
+    if (!gameStarted) return;
+    const stone = document.createElement("div");
+    stone.classList.add("stone");
+    stone.textContent = "🪨";
+    stone.setAttribute("aria-hidden", "true");
+    stone.style.left = Math.random() * (game.offsetWidth - 52) + "px";
+    stone.style.top = "-48px";
+    game.appendChild(stone);
+    moveStone(stone);
+}
+
+function spawnBonus() {
+    if (!gameStarted) return;
+    const star = document.createElement("div");
+    star.classList.add("bonus-star");
+    star.textContent = "★";
+    star.setAttribute("aria-hidden", "true");
+    star.style.left = Math.random() * (game.offsetWidth - 52) + "px";
+    star.style.top = "-52px";
+    game.appendChild(star);
+    moveBonus(star);
+}
+
+function moveBonus(star) {
+    let y = -52;
+    star.movementTimer = setInterval(() => {
+        if (!gameStarted) return;
+        y += getFallingSpeed();
+        star.style.top = y + "px";
+
+        const starRect = star.getBoundingClientRect();
+        const playerRect = getPlayerHitbox();
+        if (
+            starRect.left < playerRect.right &&
+            starRect.right > playerRect.left &&
+            starRect.top < playerRect.bottom &&
+            starRect.bottom > playerRect.top
+        ) {
+            playCollectionEffect(star, "★", "bonus");
+            star.remove();
+            clearInterval(star.movementTimer);
+            score += 2;
+            scoreElement.textContent = score;
+            // Ein heller Dreiklang markiert den Bonusfang.
+            playTone(1046.5, 0.18, 0.09, "sine");
+            playTone(1318.5, 0.22, 0.08, "sine", 0.1);
+            playTone(1568, 0.28, 0.07, "sine", 0.2);
+            return;
+        }
+
+        if (y > game.offsetHeight) {
+            star.remove();
+            clearInterval(star.movementTimer);
+        }
+    }, 20);
+}
+
+function moveStone(stone) {
+    let y = -48;
+    stone.movementTimer = setInterval(() => {
+        if (!gameStarted) return;
+        y += getFallingSpeed();
+        stone.style.top = y + "px";
+
+        const stoneRect = stone.getBoundingClientRect();
+        const playerRect = getPlayerHitbox();
+        if (
+            stoneRect.left < playerRect.right &&
+            stoneRect.right > playerRect.left &&
+            stoneRect.top < playerRect.bottom &&
+            stoneRect.bottom > playerRect.top
+        ) {
+            playCollectionEffect(stone);
+            stone.remove();
+            clearInterval(stone.movementTimer);
+            // Dumpfer Aufprall, wenn der Snowboarder einen Stein trifft.
+            playTone(155, 0.28, 0.1, "triangle");
+            playTone(110, 0.22, 0.07, "sine", 0.04);
+            loseLife();
+            return;
+        }
+
+        if (y > game.offsetHeight) {
+            stone.remove();
+            clearInterval(stone.movementTimer);
+        }
+    }, 20);
+}
+
 function moveItem(item) {
     let y = -56;
 
     item.movementTimer = setInterval(() => {
         if (!gameStarted) return;
-        y += 5;
+        y += getFallingSpeed();
         item.style.top = y + "px";
 
         const itemRect = item.getBoundingClientRect();
-        const playerRect = player.getBoundingClientRect();
+        const playerRect = getPlayerHitbox();
 
         if (
             itemRect.left < playerRect.right &&
@@ -177,6 +325,7 @@ function moveItem(item) {
             itemRect.top < playerRect.bottom &&
             itemRect.bottom > playerRect.top
         ) {
+            playCollectionEffect(item);
             item.remove();
             clearInterval(item.movementTimer);
             score++;
@@ -192,10 +341,7 @@ function moveItem(item) {
             clearInterval(item.movementTimer);
             // Leiser, tiefer Ton, wenn eine Schneeflocke vorbeifliegt.
             playTone(330, 0.18, 0.035, "sine");
-            lives--;
-            renderLives();
-            if (lives <= 0) endGame();
+            loseLife();
         }
     }, 20);
-}
-
+}x

@@ -79,7 +79,7 @@ body {
     font: 700 25px/1 Arial, sans-serif;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 4px rgba(170, 239, 255, 0.8));
+    filter: drop-shadow(0 0 4px rgba(127, 224, 246, 0.8));
 }
 
 .life-heart.lost {
@@ -229,4 +229,79 @@ body {
 @keyframes snowflake-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+}
+
+
+.stone {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 48px;
+    font: 38px/1 Arial, sans-serif;
+    filter: drop-shadow(0 3px 3px rgba(35, 44, 51, 0.55));
+    pointer-events: none;
+}
+
+.bonus-star {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    color: #ffd84d;
+    font: 42px/1 Arial, sans-serif;
+    text-shadow: 0 0 5px #fff3a6, 0 0 14px rgba(255, 190, 37, 0.95);
+    filter: drop-shadow(0 2px 3px rgba(114, 75, 0, 0.55));
+    pointer-events: none;
+    animation: bonus-star-spin 0.5s linear infinite;
+}
+
+@keyframes bonus-star-spin {
+    0% {
+        transform: scale(1); 
+    }
+    50% { 
+        transform: scale(1.5);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.collect-effect {
+    position: absolute;
+    z-index: 3;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.collect-particle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #e9fbff;
+    font: 18px/1 Arial, sans-serif;
+    text-shadow: 0 0 6px #65d8ff, 0 0 12px #fff;
+    animation: collect-burst 480ms ease-out forwards;
+}
+
+@keyframes collect-burst {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+    }
+    to {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(100deg);
+    }
+}
+
+.collect-effect.bonus .collect-particle {
+    color: #ffe66b;
+    font-size: 17px;
+    text-shadow: 0 0 7px #ffae24, 0 0 14px #fff2a1;
 }
