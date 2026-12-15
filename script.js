@@ -344,4 +344,4 @@ function moveItem(item) {
             loseLife();
         }
     }, 20);
-}x
+}
