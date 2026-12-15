@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fangspiel</title>
+    <title>Snow Rush</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <div id="game">
-        <div id="score-display" aria-live="polite">Punkte: <span id="score">0</span></div>
+        <div id="score-display" aria-live="polite">Punkte: <span id="score"> 0</span></div>
         <div id="lives-display" aria-label="3 von 3 Leben" aria-live="polite">
             <span class="life-heart" aria-hidden="true">♥</span>
             <span class="life-heart" aria-hidden="true">♥</span>
@@ -18,10 +18,22 @@
         <button id="music-toggle" type="button" aria-pressed="false">♫</button>
         <img id="player" src="./img/Fröhlicher Weihnachts-Snowboarder im Sturzflug.png" alt="Snowboarder">
         <section id="start-screen" aria-labelledby="game-title">
-            <div class="start-card">
-                <h1 id="game-title">Schneeflocken-Fang</h1>
-                <p>Steuere den Snowboarder mit deinem Finger nach links und rechts. Fang Schneeflocken für Punkte und weiche den Steinen aus. Goldene Sterne bringen 2 Punkte! Alle 50 Punkte fallen alle Objekte schneller. Wenn du eine Flocke verpasst oder einen Stein triffst, verlierst du ein Herz.</p>
-                <button id="start-button" type="button">Spiel starten</button>
+            <div id="main-menu" class="start-card">
+                <h1 id="game-title">Snow Rush</h1>
+                <div class="menu-actions">
+                    <button id="start-button" type="button">Jetzt spielen</button>
+                    <button id="rules-button" type="button" aria-controls="rules-card" aria-expanded="false">Infos / Regeln</button>
+                </div>
+            </div>
+            <div id="rules-card" class="start-card" hidden>
+                <h1 id="rules-title" tabindex="-1">Spielregeln</h1>
+                <p>
+                    Steuere den Snowboarder mit deinem Finger nach links und rechts. 
+                    Fang Schneeflocken für Punkte und weiche den Steinen aus. Goldene Sterne bringen 2 Punkte! 
+                    Alle 50 Punkte fallen alle Objekte schneller. Wenn du eine Flocke verpasst oder einen Stein triffst, 
+                    verlierst du ein Herz.
+                </p>
+                <button id="back-button" type="button">Zurück</button>
             </div>
         </section>
         <section id="game-over-screen" aria-labelledby="game-over-title" hidden>
@@ -29,7 +41,10 @@
                 <h1 id="game-over-title">Spiel vorbei!</h1>
                 <p>Leider hast du alle Herzen verloren und hast das Spiel verloren.</p>
                 <p><strong id="final-score">0</strong> Punkte gesammelt.</p>
-                <button id="restart-button" type="button">Nochmal spielen</button>
+                <div class="menu-actions">
+                    <button id="restart-button" type="button">Nochmal spielen</button>
+                    <button id="home-button" type="button">Zur Startseite</button>
+                </div>
             </div>
         </section>
     </div>
