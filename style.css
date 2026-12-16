@@ -148,6 +148,20 @@ body {
     display: none;
 }
 
+#start-screen,
+#game-over-screen {
+    background: transparent;
+    backdrop-filter: none;
+}
+
+.start-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #fff;
+    text-shadow: 0 2px 6px #173c58;
+}
+
 .menu-actions {
     display: flex;
     flex-direction: column;
